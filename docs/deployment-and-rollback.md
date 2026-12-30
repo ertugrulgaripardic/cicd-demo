@@ -50,3 +50,7 @@ Or redeploy the previous image SHA through the pipeline. After a rollback, repea
 - What was deployed (SHA), when, by whom
 - What went wrong and how it was noticed
 - What will prevent it next time
+
+## Tip
+
+If a rollback does not help, check whether a config or secret changed together with the image.
