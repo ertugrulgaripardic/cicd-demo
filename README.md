@@ -62,3 +62,7 @@ docker run --rm -p 8080:8080 cicd-demo
 - The image version is the commit SHA, so `/version` always tells you what is really running.
 - `revisionHistoryLimit: 5` keeps old ReplicaSets, which is what makes `rollout undo` possible.
 - The workflow only has the permissions it needs (`contents: read`, `packages: write`) and uses the built-in `GITHUB_TOKEN`; there are no stored secrets.
+
+## Image tags
+
+Every build is tagged with the full commit SHA, plus `:latest` for convenience. Deploy by SHA, never by `:latest`, so a rollback always points to a known build.
