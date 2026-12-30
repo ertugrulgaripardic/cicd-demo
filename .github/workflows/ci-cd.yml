@@ -59,6 +59,7 @@ jobs:
     needs: build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -86,10 +87,17 @@ jobs:
           kubectl rollout status deployment/cicd-demo --timeout=120s
 
       - name: Smoke test
+        timeout-minutes: 3
         run: |
-          kubectl port-forward svc/cicd-demo 8080:80 &
-          sleep 5
-          curl -fsS http://localhost:8080/health
+          # port-forward runs in the background with its output redirected,
+          # otherwise the step never finishes
+          kubectl port-forward svc/cicd-demo 8080:80 > /tmp/port-forward.log 2>&1 &
+          PF_PID=$!
+          trap 'kill $PF_PID' EXIT
+          for i in $(seq 1 15); do
+            curl -fsS http://localhost:8080/health && break
+            sleep 2
+          done
           echo
           curl -fsS http://localhost:8080/version | tee version.json
           echo
